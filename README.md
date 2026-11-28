@@ -18,7 +18,8 @@ An animated React study app for exam prep: read a study guide for each group, th
 - Reveal answer plus a detailed explanation of why it is correct, for every question in every subject
 - Question map showing correct, wrong and open questions; click any number to jump to it
 - Streak counter, animated progress bars and a score ring at the end of each group
-- Optional shuffling of answer options, stable per question
+- Questions are shuffled within each group, and every "Reset group" reshuffles them (and the answer options, when option shuffling is on)
+- Optional shuffling of answer options
 - Dark "Aurora Dusk" and light "Daybreak" themes
 - Progress is saved in `localStorage`
 - Keyboard shortcuts: `1–4` / `A–D` answer · `←` `→` navigate · `R` reveal · `G` guide · `Enter` start

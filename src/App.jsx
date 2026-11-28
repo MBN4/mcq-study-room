@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'framer-motion';
 import { SUBJECTS, GROUP_SIZE } from './data/index.js';
-import { LETTERS, burst, celebrate, shuffledLetters, usePersistentState } from './lib/utils.js';
+import { LETTERS, burst, celebrate, newSeed, seededShuffle, shuffledLetters, usePersistentState } from './lib/utils.js';
 import { AnimatedNumber, Background, ScoreRing } from './components/Bits.jsx';
 import StudyGuide from './components/StudyGuide.jsx';
 import Quiz, { Navigator } from './components/Quiz.jsx';
@@ -26,6 +26,8 @@ export default function App() {
   const [view, setView] = usePersistentState('mcq.view', 'study');
   const [allPicks, setAllPicks] = usePersistentState('mcq.picks', emptyPicks());
   const [shuffle, setShuffle] = usePersistentState('mcq.shuffle', false);
+  // Per subject/group seed for the question order; a new seed is drawn whenever the group is reset.
+  const [orderSeeds, setOrderSeeds] = usePersistentState('mcq.orderSeeds', {});
   const [revealed, setRevealed] = useState({});
   const [direction, setDirection] = useState(1);
   const [streak, setStreak] = useState(0);
@@ -41,7 +43,14 @@ export default function App() {
   const start = g * GROUP_SIZE;
   const size = Math.min(GROUP_SIZE, total - start);
   const w = Math.min(within, size - 1);
-  const index = start + w;
+  const seed = orderSeeds[subject.key]?.[g] ?? '0';
+  // Display position -> original question index. Picks and stats stay keyed by the original index.
+  const order = useMemo(
+    () => seededShuffle(Array.from({ length: size }, (_, k) => start + k), `${subject.key}-${g}-${seed}`),
+    [subject.key, g, seed, start, size],
+  );
+  const index = order[w];
+  const optSeed = `${subject.key}-${index}-${seed}`;
   const gStats = stats(subject, picks, start, start + size);
   const sStats = stats(subject, picks);
   const overall = useMemo(() => Object.values(SUBJECTS).reduce((acc, s) => {
@@ -52,10 +61,10 @@ export default function App() {
   const explanation = useMemo(() => {
     const q = subject.questions[index];
     if (subject.explanations?.[index]) return subject.explanations[index];
-    const order = shuffle ? shuffledLetters(`${subject.key}-${index}`) : LETTERS;
-    const disp = LETTERS[order.indexOf(q.a)];
+    const opts = shuffle ? shuffledLetters(optSeed) : LETTERS;
+    const disp = LETTERS[opts.indexOf(q.a)];
     return `Option ${disp} — “${q.o[q.a]}” — is the correct answer. Link the key term in the question to this definition or process, and notice why the other options don’t fit.`;
-  }, [subject, index, shuffle]);
+  }, [subject, index, shuffle, optSeed]);
 
   const selectSubject = (k) => { setSubjectKey(k); setGroup(0); setWithin(0); setView('study'); setStreak(0); };
   const selectGroup = (k) => { setDirection(k > g ? 1 : -1); setGroup(k); setWithin(0); setView('study'); };
@@ -90,6 +99,7 @@ export default function App() {
       for (let i = start; i < start + size; i++) delete next[i];
       return { ...prev, [subject.key]: next };
     });
+    setOrderSeeds((prev) => ({ ...prev, [subject.key]: { ...prev[subject.key], [g]: newSeed() } }));
     setRevealed({});
     setWithin(0);
     setStreak(0);
@@ -98,7 +108,7 @@ export default function App() {
 
   // Clear wrong answers in this group and jump to the first one, so students can re-attempt only their mistakes.
   const wrongInGroup = [];
-  for (let i = start; i < start + size; i++) if (picks[i] && picks[i] !== subject.questions[i].a) wrongInGroup.push(i);
+  for (const i of order) if (picks[i] && picks[i] !== subject.questions[i].a) wrongInGroup.push(i);
   const retryWrong = () => {
     if (!wrongInGroup.length) return;
     setAllPicks((prev) => {
@@ -108,7 +118,7 @@ export default function App() {
     });
     setRevealed({});
     setDirection(1);
-    setWithin(wrongInGroup[0] - start);
+    setWithin(order.indexOf(wrongInGroup[0]));
     setView('quiz');
     setStreak(0);
     setModal(null);
@@ -129,8 +139,8 @@ export default function App() {
       const pos = ['1', '2', '3', '4'].indexOf(k) >= 0 ? Number(k) - 1 : LETTERS.indexOf(k);
       if (pos >= 0 && e.key.length === 1) {
         if (picks[index]) return;
-        const order = shuffle ? shuffledLetters(`${subject.key}-${index}`) : LETTERS;
-        const orig = order[pos];
+        const opts = shuffle ? shuffledLetters(optSeed) : LETTERS;
+        const orig = opts[pos];
         onPick(orig);
         if (orig === subject.questions[index].a) burst(document.querySelector(`.option[data-key="${orig}"]:not(:disabled)`));
       } else if (e.key === 'ArrowRight') go(1);
@@ -247,14 +257,14 @@ export default function App() {
           ) : (
             <motion.div key={`quiz-${subject.key}-${g}`}>
               <Quiz
-                subject={subject} index={index} within={w} size={size} direction={direction}
+                subject={subject} index={index} optSeed={optSeed} within={w} size={size} direction={direction}
                 chosen={picks[index]} revealed={!!revealed[revealKey]} shuffle={shuffle} streak={streak}
                 onPick={onPick} onReveal={toggleReveal} onPrev={() => go(-1)} onNext={() => go(1)}
                 onGuide={() => setView('study')} onToggleShuffle={() => setShuffle(!shuffle)}
                 isFirst={g === 0 && w === 0} isLast={g === groupCount - 1 && w === size - 1}
                 explanation={explanation}
               />
-              <Navigator subject={subject} start={start} size={size} within={w} picks={picks}
+              <Navigator subject={subject} order={order} size={size} within={w} picks={picks}
                 onJump={(k) => { setDirection(k > w ? 1 : -1); setWithin(k); }} onReset={resetGroup}
                 wrongCount={wrongInGroup.length} onRetryWrong={retryWrong} />
             </motion.div>
