@@ -19,11 +19,11 @@ export function usePersistentState(key, initial) {
   return [value, setValue];
 }
 
-/** Deterministic per-question option order so shuffling is stable across renders/reloads. */
-export function shuffledLetters(seedStr) {
+/** Deterministic shuffle of an array from a seed string, so an order is stable across renders/reloads. */
+export function seededShuffle(items, seedStr) {
   let h = 2166136261;
   for (let i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
-  const arr = [...LETTERS];
+  const arr = [...items];
   for (let i = arr.length - 1; i > 0; i--) {
     h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
     const j = h % (i + 1);
@@ -31,6 +31,11 @@ export function shuffledLetters(seedStr) {
   }
   return arr;
 }
+
+/** Deterministic per-question option order. */
+export const shuffledLetters = (seedStr) => seededShuffle(LETTERS, seedStr);
+
+export const newSeed = () => Math.random().toString(36).slice(2, 10);
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const COLORS = ['#8b5cf6', '#ec4899', '#f59e0b', '#22d3ee', '#34d399'];

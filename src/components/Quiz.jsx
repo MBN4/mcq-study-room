@@ -26,11 +26,11 @@ function Mark({ ok }) {
 }
 
 export default function Quiz({
-  subject, index, within, size, direction, chosen, revealed, shuffle, streak,
+  subject, index, optSeed, within, size, direction, chosen, revealed, shuffle, streak,
   onPick, onReveal, onPrev, onNext, onGuide, onToggleShuffle, isFirst, isLast, explanation,
 }) {
   const q = subject.questions[index];
-  const order = shuffle ? shuffledLetters(`${subject.key}-${index}`) : LETTERS;
+  const order = shuffle ? shuffledLetters(optSeed) : LETTERS;
   const displayOf = (orig) => LETTERS[order.indexOf(orig)];
   const optRefs = useRef({});
   const answered = !!chosen;
@@ -72,7 +72,7 @@ export default function Quiz({
 
       <AnimatePresence mode="wait" custom={direction} initial={false}>
         <motion.div
-          key={`${subject.key}-${index}-${shuffle}`}
+          key={`${optSeed}-${shuffle}`}
           custom={direction}
           variants={slide}
           initial="enter"
@@ -170,7 +170,7 @@ export default function Quiz({
   );
 }
 
-export function Navigator({ subject, start, size, within, picks, onJump, onReset, wrongCount, onRetryWrong }) {
+export function Navigator({ subject, order, size, within, picks, onJump, onReset, wrongCount, onRetryWrong }) {
   return (
     <motion.div className="glass navigator" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
       <div className="nav-head">
@@ -184,12 +184,12 @@ export function Navigator({ subject, start, size, within, picks, onJump, onReset
               <Reset /> Retry {wrongCount} wrong
             </button>
           )}
-          <button className="btn small ghost" onClick={onReset} title="Clear answers in this group"><Reset /> Reset group</button>
+          <button className="btn small ghost" onClick={onReset} title="Clear answers in this group and reshuffle the questions"><Reset /> Reset group</button>
         </div>
       </div>
       <div className="dots">
         {Array.from({ length: size }, (_, k) => {
-          const i = start + k;
+          const i = order[k];
           const p = picks[i];
           const cls = p ? (p === subject.questions[i].a ? 'ok' : 'no') : '';
           return (
