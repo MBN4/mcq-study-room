@@ -111,7 +111,7 @@ export default [
 ["The lowest level of a data cube is called the:", "Apex cuboid", "Base cuboid", "Tree-map", "Concept hierarchy", "B"],
 ["String compression is typically:", "Applicable only to audio", "Lossy", "Progressive refinement only", "Lossless", "D"],
 ["Which of the following is a data transformation method?", "Entity identification", "Data scrubbing", "Schema integration", "Normalization", "D"],
-["Income ranges from $12,000 to $98,000. Using min-max normalization to [0, 1], $73,000 maps to about:", "0.716", "1.225", "0.612", "0.850", "A"],
+["Income ranges from $12,000 to $98,000. Using min-max normalization to [0, 1], $73,600 maps to about:", "0.716", "1.225", "0.612", "0.850", "A"],
 ["With mean 54,000 and standard deviation 16,000, the z-score of $73,600 is:", "1.225", "0.716", "0.984", "2.450", "A"],
 ["In normalization by decimal scaling, j is chosen as:", "The number of bins", "The smallest integer such that max(|v'|) < 1", "The largest integer such that max(|v'|) > 1", "The number of attributes", "B"],
 ["Which discretization method is supervised and top-down?", "Equal-width binning", "Clustering analysis", "Decision-tree analysis", "Histogram analysis", "C"],

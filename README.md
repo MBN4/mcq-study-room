@@ -15,7 +15,7 @@ An animated React study app for exam prep: read a study guide for each group, th
 
 - Study guide before each group of 50 questions, with formula callouts
 - Instant feedback: correct answers pop with confetti, wrong answers shake
-- Reveal answer plus an explanation for every question (detailed explanations for the Stats set)
+- Reveal answer plus a detailed explanation of why it is correct, for every question in every subject
 - Question map showing correct, wrong and open questions; click any number to jump to it
 - Streak counter, animated progress bars and a score ring at the end of each group
 - Optional shuffling of answer options, stable per question
