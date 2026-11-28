@@ -2,6 +2,9 @@ import midterm from './midterm.js';
 import rm from './rm.js';
 import ml from './ml.js';
 import dm from './dm.js';
+import dmExplanations from './dmExplanations.js';
+import mlExplanations from './mlExplanations.js';
+import rmExplanations from './rmExplanations.js';
 import { midtermExplanations, midtermGuides } from './midtermExtras.js';
 
 const expand = (rows) =>
@@ -70,7 +73,7 @@ const dmGuides = [
   ]),
   g('Data reduction, transformation and discretization', 'Study guide for Data Mining questions 101–120.', [
     ['Reduction techniques', 'PCA projects onto the eigenvectors of the covariance matrix. Price and sales tax are redundant attributes. d attributes give 2^d possible subsets. Parametric numerosity reduction assumes a model and stores only its parameters (linear regression via least squares). Clustering helps when data are clustered, not smeared. Stratified sampling suits skewed data; with replacement (SRSWR) an object can be picked again. The lowest data-cube level is the base cuboid. String compression is typically lossless.'],
-    ['Normalization', 'Normalization is a transformation method. Min-max: (73,000 − 12,000) / (98,000 − 12,000) ≈ 0.716. Z-score: (73,600 − 54,000) / 16,000 = 1.225. Decimal scaling divides by 10^j with j the smallest integer making max(|v\'|) < 1.', "v' = (v − min)/(max − min) · v' = (v − μ)/σ · v' = v/10^j"],
+    ['Normalization', 'Normalization is a transformation method. Min-max: (73,600 − 12,000) / (98,000 − 12,000) ≈ 0.716. Z-score: (73,600 − 54,000) / 16,000 = 1.225. Decimal scaling divides by 10^j with j the smallest integer making max(|v\'|) < 1.', "v' = (v − min)/(max − min) · v' = (v − μ)/σ · v' = v/10^j"],
     ['Discretization and concept hierarchies', 'Decision-tree analysis is supervised and top-down; chi-merge is bottom-up, merging neighbouring intervals with low chi-square values; K-means clustering gives better discretization than equal-width or equal-frequency binning. Concept hierarchy example: street < city < state < country. The attribute with the most distinct values goes at the lowest level — except for cases like weekday, month, quarter, year.'],
   ]),
 ];
@@ -86,19 +89,19 @@ export const SUBJECTS = {
     key: 'research', name: 'Research Methodology', short: 'RM', emoji: '🔬',
     tagline: 'Paradigms · Reviews · Design · Validity',
     hue: 'var(--c2)',
-    questions: expand(rm), guides: rmGuides, explanations: null,
+    questions: expand(rm), guides: rmGuides, explanations: rmExplanations,
   },
   ml: {
     key: 'ml', name: 'Machine Learning', short: 'ML', emoji: '🤖',
     tagline: 'EDA · Trees · Vision · GenAI',
     hue: 'var(--c3)',
-    questions: expand(ml), guides: mlGuides, explanations: null,
+    questions: expand(ml), guides: mlGuides, explanations: mlExplanations,
   },
   dm: {
     key: 'dm', name: 'Data Mining', short: 'DM', emoji: '⛏️',
     tagline: 'KDD · Similarity · Preprocessing · Reduction',
     hue: 'var(--c4)',
-    questions: expand(dm), guides: dmGuides, explanations: null,
+    questions: expand(dm), guides: dmGuides, explanations: dmExplanations,
   },
 };
 
